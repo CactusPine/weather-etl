@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: weather_dw
+    environment:
+      POSTGRES_USER: etl_user
+      POSTGRES_PASSWORD: etl_pass      # fine for local dev; never commit real secrets
+      POSTGRES_DB: weather_dw
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data              # data survives restarts
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql  # runs once on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etl_user -d weather_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+
+# Run:   docker compose up -d
+# Check: docker compose ps
+# Reset: docker compose down -v   (deletes the data volume, re-runs schema.sql)
